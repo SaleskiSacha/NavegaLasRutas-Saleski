@@ -4,8 +4,8 @@ import ItemList from '../components/ItemList.jsx';
 import { getProducts, getProductsByCategory } from '../services/api.js';
 
 // ItemListContainer gestiona el estado de la lista de productos.
-// Lee el parámetro de la URL (catId) y decide si filtrar por categoría o no.
-// También maneja estados de carga y error.
+// Lee el parametro de la URL (catId) y decide si filtrar por categoria o no
+// Tambien maneja estados de carga y error.
 export default function ItemListContainer({ greeting = 'Catálogo' }) {
     const { catId } = useParams();
     const [items, setItems] = useState([]);
@@ -17,7 +17,7 @@ export default function ItemListContainer({ greeting = 'Catálogo' }) {
         setLoading(true);
         setError(null);
 
-        // Elegimos la función según la presencia de catId
+        // Elegimos la funcion segun la presencia de catId
         const promise = catId ? getProductsByCategory(catId) : getProducts();
 
         promise
@@ -36,7 +36,7 @@ export default function ItemListContainer({ greeting = 'Catálogo' }) {
                 if (active) setLoading(false);
             });
 
-        // Función de limpieza: evita actualizar el estado si el componente se desmonta
+        // Funcion de limpieza: evita actualizar el estado si el componente se desmonta
         return () => {
             active = false;
         };

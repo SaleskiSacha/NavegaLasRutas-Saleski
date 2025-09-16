@@ -3,8 +3,8 @@ import Button from 'react-bootstrap/Button';
 
 function CarWidget() {
     return (
-        <Button className="cart-btn">
-            🛒 <Badge bg="prymary">9</Badge>
+        <Button variant="primary">
+            🛒 <Badge bg="secondary">9</Badge>
             
         </Button>
     )

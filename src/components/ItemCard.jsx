@@ -9,19 +9,19 @@ export default function ItemCard({ item }) {
   const price = Number(item.price ?? 0);
   return (
     <article className="card">
-      
+      {/* Imagen del producto */}
       <img src={item.image} alt={item.title} />
       <div className="card-body">
-        
+        {/* Título del producto */}
         <h3 className="card-title">{item.title}</h3>
-        
+        {/* Precio con unidad */}
         <p className="card-price">
           $ {price.toLocaleString('es-AR')}{' '}
           <span className="card-meta">/ {item.unit}</span>
         </p>
-        
+        {/* Stock disponible */}
         <p className="card-meta">Stock: {item.stock}</p>
-        
+        {/* Enlace al detalle del producto */}
         <Link className="btn" to={`/item/${item.id}`}>
           Ver detalle
         </Link>

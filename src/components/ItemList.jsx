@@ -1,6 +1,6 @@
 import ItemCard from './ItemCard.jsx';
 
-// ItemList es un componente de presentación que recibe un array de ítems
+// recibe un array de items
 // y los mapea a tarjetas. Si el array está vacío, el contenedor padre
 // debe manejar el estado alternativo (cargando, error etc)
 export default function ItemList({ items = [] }) {

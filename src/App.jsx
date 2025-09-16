@@ -17,7 +17,7 @@ function NotFound() {
 export default function App() {
   return (
     <div>
-      {/* El menú de navegación se renderiza siempre */}
+      
       <NavBar />
       {/* Las rutas definen qué vista se muestra según la URL */}
       <Routes>

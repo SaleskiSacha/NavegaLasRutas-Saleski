@@ -1,7 +1,5 @@
 import { useState } from 'react';
 
-// ItemCount es un contador reutilizable para elegir la cantidad de un producto.
-// Recibe 'stock' para limitar el valor máximo y 'initial' como valor inicial.
 // El callback 'onAdd' se ejecuta cuando el usuario presiona el botón "Agregar".
 export default function ItemCount({ stock = 0, initial = 1, onAdd }) {
   const [count, setCount] = useState(initial);
