@@ -1,12 +1,12 @@
-import Badge from 'react-bootstrap/Badge';
-import Button from 'react-bootstrap/Button';
+import { useCart } from "../context/CartContext.jsx";
+import Badge from "react-bootstrap/Badge";
 
-function CarWidget() {
-    return (
-        <Button variant="primary">
-            🛒 <Badge bg="secondary">9</Badge>
-            
-        </Button>
-    )
+export default function CarWidget() {
+  const { count } = useCart();
+
+  return (
+    <button className="cart-btn">
+      🛒 <Badge bg="secondary">{count}</Badge>
+    </button>
+  );
 }
-export default CarWidget

@@ -1,29 +1,19 @@
-import { useState } from 'react';
+import { useState } from "react";
 
-// El callback 'onAdd' se ejecuta cuando el usuario presiona el botón "Agregar".
-export default function ItemCount({ stock = 0, initial = 1, onAdd }) {
+export default function ItemCount({ stock, initial = 1, onAdd }) {
   const [count, setCount] = useState(initial);
 
-  // Incrementa el contador hasta el máximo de stock
   const inc = () => setCount((c) => (c < stock ? c + 1 : c));
-  // Decrementa el contador hasta 1 (no permitimos 0)
   const dec = () => setCount((c) => (c > 1 ? c - 1 : c));
+  const handleAdd = () => onAdd(count);
 
   return (
-    <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-      <button className="btn" onClick={dec} disabled={count <= 1}>
-        -
-      </button>
+    <div className="d-flex align-items-center gap-2">
+      <button className="btn" onClick={dec} disabled={count <= 1}>−</button>
       <span>{count}</span>
-      <button className="btn" onClick={inc} disabled={count >= stock}>
-        +
-      </button>
-      <button
-        className="btn primary"
-        onClick={() => onAdd?.(count)}
-        disabled={stock === 0}
-      >
-        Agregar
+      <button className="btn" onClick={inc} disabled={count >= stock}>+</button>
+      <button className="btn primary" onClick={handleAdd} disabled={stock === 0}>
+        Agregar al carrito
       </button>
     </div>
   );

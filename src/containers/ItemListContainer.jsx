@@ -1,57 +1,47 @@
-import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
-import ItemList from '../components/ItemList.jsx';
-import { getProducts, getProductsByCategory } from '../services/api.js';
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+import { collection, getDocs, query, where } from "firebase/firestore";
+import { db } from "../../config.js";
+import ItemList from "../components/ItemList.jsx";
 
-// ItemListContainer gestiona el estado de la lista de productos.
-// Lee el parametro de la URL (catId) y decide si filtrar por categoria o no
-// Tambien maneja estados de carga y error.
-export default function ItemListContainer({ greeting = 'Catálogo' }) {
-    const { catId } = useParams();
-    const [items, setItems] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
-    
-    useEffect(() => {
-        let active = true;
-        setLoading(true);
-        setError(null);
+export default function ItemListContainer({ greeting = "Catálogo" }) {
+  const { catId } = useParams();
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [err, setErr] = useState(null);
 
-        // Elegimos la funcion segun la presencia de catId
-        const promise = catId ? getProductsByCategory(catId) : getProducts();
+  useEffect(() => {
+    let alive = true;
+    setLoading(true);
+    setErr(null);
 
-        promise
-            .then((data) => {
-                if (active) {
-                    setItems(data);
-                }
-            })
-            .catch((err) => {
-                if (active) {
-                    // En caso de error, guardamos el mensaje para mostrarlo en pantalla
-                    setError(err.message);
-                }
-            })
-            .finally(() => {
-                if (active) setLoading(false);
-            });
+    (async () => {
+      try {
+        console.log("[FB] Consultando products… catId:", catId);
+        const ref = collection(db, "products");
+        const q = catId ? query(ref, where("category", "==", catId)) : ref;
+        const snap = await getDocs(q);
+        const data = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        console.log("[FB] docs:", data);
+        if (alive) setItems(data);
+      } catch (e) {
+        console.error("[FB] ERROR getDocs:", e);
+        if (alive) setErr(e.message || "Error cargando productos");
+      } finally {
+        if (alive) setLoading(false);
+      }
+    })();
 
-        // Funcion de limpieza: evita actualizar el estado si el componente se desmonta
-        return () => {
-            active = false;
-        };
-    }, [catId]);
+    return () => { alive = false; };
+  }, [catId]);
 
-    if (loading) return <p className="container">Cargando…</p>;
-    if (error) return <p className="container" style={{ color: 'crimson' }}>Error: {error}</p>;
+  if (loading) return <p className="container">Cargando…</p>;
+  if (err)     return <p className="container" style={{ color: "crimson" }}>Error: {err}</p>;
+  if (!items.length) return <p className="container">No hay productos para esta categoría.</p>;
 
-    return (
-        <div>
-            <h2 className="container" style={{ paddingBottom: 0 }}>
-                {greeting}
-                {catId ? ` — ${catId}` : ''}
-            </h2>
-            <ItemList items={items} />
-        </div>
-    );
+  return (
+    <div className="container mt-4">
+      <ItemList items={items} />
+    </div>
+  );
 }

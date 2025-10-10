@@ -1,44 +1,37 @@
-import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
-import ItemDetail from '../components/ItemDetail.jsx';
-import { getProductById } from '../services/api.js';
+import { useEffect, useState } from 'react'
+import { useParams } from 'react-router-dom'
+import { doc, getDoc } from 'firebase/firestore'
+import { db } from '../../config.js'
+import ItemDetail from '../components/ItemDetail.jsx'
 
-// ItemDetailContainer carga un producto específico a partir del id en la URL.
-// Maneja estados de carga, error y producto no encontrado.
 export default function ItemDetailContainer() {
-  const { id } = useParams();
-  const [item, setItem] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const { id } = useParams()
+  const [item, setItem] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
 
   useEffect(() => {
-    let active = true;
-    setLoading(true);
-    setError(null);
-
-    getProductById(id)
-      .then((data) => {
-        if (active) {
-          setItem(data);
+    setLoading(true)
+    setError(null)
+    async function fetchItem() {
+      try {
+        const docRef = doc(db, 'products', id)
+        const docSnap = await getDoc(docRef)
+        if (docSnap.exists()) {
+          setItem({ id: docSnap.id, ...docSnap.data() })
+        } else {
+          setError('Producto no encontrado')
         }
-      })
-      .catch((err) => {
-        if (active) {
-          setError(err.message);
-        }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+      } catch (err) {
+        setError(err.message)
+      } finally {
+        setLoading(false)
+      }
+    }
+    fetchItem()
+  }, [id])
 
-    return () => {
-      active = false;
-    };
-  }, [id]);
-
-  if (loading) return <p className="container">Cargando detalle…</p>;
-  if (error) return <p className="container" style={{ color: 'crimson' }}>Error: {error}</p>;
-  if (!item) return <p className="container">Producto no encontrado</p>;
-
-  return <ItemDetail item={item} />;
+  if (loading) return <p className="container">Cargando…</p>
+  if (error) return <p className="container text-danger">{error}</p>
+  return <ItemDetail item={item} />
 }
